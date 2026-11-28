@@ -92,7 +92,7 @@ public class EmailCodeFactorProvider implements MfaFactorProvider {
     @Override
     public Serializable prepare(PreparationContext preparationContext) throws MfaException {
         String userNodePath = preparationContext.getSessionContext().getUserNodePath();
-        JCRUserNode userNode = userNodePath != null ? userManagerService.lookupUserByPath(userNodePath) : null;
+        JCRUserNode userNode = userManagerService.lookupUserByPath(userNodePath);
         if (userNode == null) {
             throw new MfaException(ERROR_USER_NOT_FOUND, "user", preparationContext.getSessionContext().getUserId());
         }

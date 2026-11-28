@@ -367,10 +367,6 @@ public class MfaServiceImpl implements MfaService {
 
     private JCRUserNode resolveUserNode(MfaSession session) {
         String userNodePath = session.getContext().getUserNodePath();
-        if (userNodePath == null) {
-            logger.error("The MFA context of user {} has no user node path, so the user cannot be resolved", session.getContext().getUserId());
-            return null;
-        }
         JCRUserNode user = userManagerService.lookupUserByPath(userNodePath);
         if (user == null) {
             logger.warn("User not found: {} (path: {})", session.getContext().getUserId(), userNodePath);
