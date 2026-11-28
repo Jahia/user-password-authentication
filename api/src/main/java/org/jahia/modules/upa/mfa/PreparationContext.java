@@ -32,7 +32,7 @@ public class PreparationContext {
     }
 
     /**
-     * Returns the session context containing user ID, locale, site key, and required factors.
+     * Returns the session context containing the username, the user node path, locale, site key, and required factors.
      *
      * @return the session context
      */

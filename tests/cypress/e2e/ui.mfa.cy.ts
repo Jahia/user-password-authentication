@@ -324,10 +324,10 @@ describe('Tests for the UI module', () => {
             });
         };
 
-        const signInFromSecondLanguage = (signInUsername: string, signInEmail?: string): void => {
+        const signInFromSecondLanguage = (signInUsername: string, signInEmail?: string, url = loginPageURL): void => {
             interceptInitiate();
             cy.logout();
-            cy.visit(loginPageURL);
+            cy.visit(url);
             LoginStep.login(signInUsername, password);
             cy.wait('@mfaInitiate').then(() => expect(initiateSite).to.eq(siteKey));
             if (signInEmail) {
@@ -363,6 +363,14 @@ describe('Tests for the UI module', () => {
             createSiteUser(siteUsername, siteUserEmail);
 
             signInFromSecondLanguage(siteUsername, siteUserEmail);
+        });
+
+        it('Should authenticate a user of the site from a /cms/render URL', () => {
+            const siteUsername = jfaker.internet.username({safe: true});
+            const siteUserEmail = jfaker.internet.email();
+            createSiteUser(siteUsername, siteUserEmail);
+
+            signInFromSecondLanguage(siteUsername, siteUserEmail, `/cms/render/live${loginPageURL}`);
         });
 
         it('Should authenticate a user of the site when no factor is configured', () => {

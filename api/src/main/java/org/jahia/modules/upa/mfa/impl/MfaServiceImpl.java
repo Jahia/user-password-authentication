@@ -179,7 +179,7 @@ public class MfaServiceImpl implements MfaService {
         MfaSession session = new MfaSession(sessionContext);
 
         // Validate user not suspended
-        Integer suspensionDuration = getUserSuspension(user.getUserKey());
+        Integer suspensionDuration = getUserSuspension(sessionContext.getUserNodePath());
         if (suspensionDuration != null) {
             session.setError(new MfaError(ERROR_SUSPENDED_USER, Map.of(ARG_SUSPENSION_DURATION_IN_SECONDS, suspensionDuration.toString())));
             return session;
@@ -309,7 +309,7 @@ public class MfaServiceImpl implements MfaService {
 
     @Override
     public MfaSession createNoSessionError() {
-        MfaSessionContext sessionContext = new MfaSessionContext("unknown", Locale.getDefault(), null, true, getAvailableFactors());
+        MfaSessionContext sessionContext = new MfaSessionContext("unknown", null, Locale.getDefault(), null, true, getAvailableFactors());
         MfaSession session = new MfaSession(sessionContext);
         session.setError(new MfaError(ERROR_NO_SESSION));
         return session;
@@ -369,7 +369,7 @@ public class MfaServiceImpl implements MfaService {
         String userNodePath = session.getContext().getUserNodePath();
         JCRUserNode user = userNodePath != null ? userManagerService.lookupUserByPath(userNodePath) : null;
         if (user == null) {
-            logger.warn("User not found: {}", userNodePath);
+            logger.warn("User not found: {} (path: {})", session.getContext().getUserId(), userNodePath);
         }
         return user;
     }

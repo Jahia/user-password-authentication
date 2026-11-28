@@ -62,9 +62,15 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
         assertIsNotLoggedIn('/sites/fake/fakePage.html'); // Sanity check
     });
 
+    let siteUserSiteKey: string | undefined;
+
     afterEach(() => {
         deleteAllEmails();
         deleteUser(TEST_USER.username());
+        if (siteUserSiteKey) {
+            deleteSite(siteUserSiteKey); // Removes the site user with it
+            siteUserSiteKey = undefined;
+        }
     });
 
     after(() => {
@@ -109,6 +115,7 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
 
     it('Should be authenticated on a specific site as a user of that site', () => {
         const siteKey = jfaker.lorem.slug();
+        siteUserSiteKey = siteKey;
         createSiteWithLoginPage(siteKey);
         const siteUsername = jfaker.internet.username({firstName: 'siteUser'});
         const siteUserEmail = jfaker.internet.email();
@@ -123,8 +130,6 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
             verifyEmailCodeFactor(code);
             assertCurrentUser(siteUsername);
         });
-
-        deleteSite(siteKey); // Removes the site user with it
     });
 
     it(`Should receive i18n mail based on user preferred language: ${TEST_USER_I18N.username()}`, () => {
@@ -181,6 +186,16 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
         prepareEmailCodeFactorAndExpectFactorError('factor.email_code.email_not_configured_for_user', {
             user: value => expect(value).to.eq(TEST_USER_NO_EMAIL.username())
         });
+    });
+
+    it('Should throw an error when the user is deleted after initiating', () => {
+        cy.log('1- initiate');
+        initiate(TEST_USER.username(), TEST_USER.password);
+        deleteUser(TEST_USER.username());
+
+        cy.log('2- prepare');
+        prepareEmailCodeFactorAndExpectGlobalError('user_not_found');
+        createUserForMFA(TEST_USER.username(), TEST_USER.password, TEST_USER.email); // For the deletion of afterEach
     });
 
     it('Should throw an error when preparing without initiating the factor', () => {
