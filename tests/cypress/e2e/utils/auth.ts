@@ -84,7 +84,11 @@ export const assertIsLoggedIn = (username: string) => {
     assertIsNotSuspended(username);
 };
 
-// A user of a site cannot open the Jahia Dashboard, and the default API scopes refuse it currentUser
+/**
+ * Asserts the given user owns the session, with the currentUser GraphQL query that the template set test module grants to any user.
+ * Unlike assertIsLoggedIn, it works for a user of a site, who cannot open the Jahia Dashboard.
+ * @param username the username to check
+ */
 export const assertCurrentUser = (username: string) => {
     cy.request({
         method: 'POST',

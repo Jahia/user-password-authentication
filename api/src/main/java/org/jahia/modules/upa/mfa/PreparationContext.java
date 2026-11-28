@@ -7,7 +7,7 @@ import javax.servlet.http.HttpServletResponse;
  * Context object provided to factor providers during the preparation phase.
  * <p>
  * Contains all necessary information for preparing an MFA factor, including the session
- * context (user ID, locale, site) and HTTP request/response objects for accessing
+ * context (username, user node path, locale, site) and HTTP request/response objects for accessing
  * additional data or setting response headers.
  * <p>
  * Factor providers can read request attributes to access custom data supplied by clients.

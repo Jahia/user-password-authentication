@@ -9,7 +9,7 @@ import java.io.Serializable;
  * <p>
  * Contains all necessary information for verifying an MFA factor, including:
  * <ul>
- *   <li>Session context (user ID, locale, site)</li>
+ *   <li>Session context (username, user node path, locale, site)</li>
  *   <li>Preparation result from the earlier prepare step</li>
  *   <li>Verification data provided by the user</li>
  *   <li>HTTP request/response objects</li>
@@ -40,7 +40,7 @@ public class VerificationContext {
     }
 
     /**
-     * Returns the session context containing user ID, locale, site key, and required factors.
+     * Returns the session context containing the username, the user node path, locale, site key, and required factors.
      *
      * @return the session context
      */

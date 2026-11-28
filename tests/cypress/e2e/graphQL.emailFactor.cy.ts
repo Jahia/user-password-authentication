@@ -62,14 +62,14 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
         assertIsNotLoggedIn('/sites/fake/fakePage.html'); // Sanity check
     });
 
-    let siteUserSiteKey: string | undefined;
+    let testSiteKey: string | undefined;
 
     afterEach(() => {
         deleteAllEmails();
         deleteUser(TEST_USER.username());
-        if (siteUserSiteKey) {
-            deleteSite(siteUserSiteKey); // Removes the site user with it
-            siteUserSiteKey = undefined;
+        if (testSiteKey) {
+            deleteSite(testSiteKey); // Removes the site users with it
+            testSiteKey = undefined;
         }
     });
 
@@ -108,14 +108,14 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
 
     it(`Should be authenticated on a specific site when correct credentials and code are provided: ${TEST_USER.username()}`, () => {
         const siteKey = jfaker.lorem.slug();
+        testSiteKey = siteKey;
         createSiteWithLoginPage(siteKey);
         validatePositiveMFAFlow(TEST_USER, siteKey);
-        deleteSite(siteKey);
     });
 
     it('Should be authenticated on a specific site as a user of that site', () => {
         const siteKey = jfaker.lorem.slug();
-        siteUserSiteKey = siteKey;
+        testSiteKey = siteKey;
         createSiteWithLoginPage(siteKey);
         const siteUsername = jfaker.internet.username({firstName: 'siteUser'});
         const siteUserEmail = jfaker.internet.email();
@@ -195,7 +195,6 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
 
         cy.log('2- prepare');
         prepareEmailCodeFactorAndExpectGlobalError('user_not_found');
-        createUserForMFA(TEST_USER.username(), TEST_USER.password, TEST_USER.email); // For the deletion of afterEach
     });
 
     it('Should throw an error when preparing without initiating the factor', () => {
