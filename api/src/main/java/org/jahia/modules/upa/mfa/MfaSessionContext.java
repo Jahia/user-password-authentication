@@ -49,7 +49,10 @@ public class MfaSessionContext implements Serializable {
      * @param siteKey               the site context for this MFA session (may be null)
      * @param rememberMe            whether the user enables the "remember me" feature
      * @param requiredFactors       the list of factor types required to complete authentication
+     * @deprecated the module no longer uses it: pass null as {@code userNodePath} to
+     * {@link #MfaSessionContext(String, String, Locale, String, boolean, List)} for a context with no verified user
      */
+    @Deprecated(forRemoval = true)
     public MfaSessionContext(String userId, Locale userPreferredLanguage, String siteKey, boolean rememberMe, List<String> requiredFactors) {
         this(userId, null, userPreferredLanguage, siteKey, rememberMe, requiredFactors);
     }
