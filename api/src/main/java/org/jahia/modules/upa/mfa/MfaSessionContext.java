@@ -41,17 +41,15 @@ public class MfaSessionContext implements Serializable {
     private final List<String> requiredFactors;
 
     /**
-     * Creates a new MFA session context with no user node path.
+     * Creates a new MFA session context with no verified user, such as the context of an error session. Such a
+     * context cannot go through the factor steps, which resolve the user with {@link #getUserNodePath()}.
      *
-     * @param userId                the username submitted at initiation
+     * @param userId                the user ID (see {@link #getUserId()})
      * @param userPreferredLanguage the user's preferred language for localized messages
      * @param siteKey               the site context for this MFA session (may be null)
      * @param rememberMe            whether the user enables the "remember me" feature
      * @param requiredFactors       the list of factor types required to complete authentication
-     * @deprecated a factor provider cannot resolve the user of such a context, so use the constructor that takes
-     * the user node path
      */
-    @Deprecated
     public MfaSessionContext(String userId, Locale userPreferredLanguage, String siteKey, boolean rememberMe, List<String> requiredFactors) {
         this(userId, null, userPreferredLanguage, siteKey, rememberMe, requiredFactors);
     }
@@ -59,8 +57,9 @@ public class MfaSessionContext implements Serializable {
     /**
      * Creates a new MFA session context.
      *
-     * @param userId                the username submitted at initiation
-     * @param userNodePath          the path of the JCR node of the user whose password was verified (may be null)
+     * @param userId                the user ID (see {@link #getUserId()})
+     * @param userNodePath          the path of the JCR node of the user whose password was verified, or null when
+     *                              no user was verified, as in an error session
      * @param userPreferredLanguage the user's preferred language for localized messages
      * @param siteKey               the site context for this MFA session (may be null)
      * @param rememberMe            whether the user enables the "remember me" feature
@@ -77,10 +76,10 @@ public class MfaSessionContext implements Serializable {
     }
 
     /**
-     * Returns the username submitted at initiation. A server user and a user of a site can share it, so resolve the
-     * user with {@link #getUserNodePath()}.
+     * Returns the user ID: the username submitted at initiation. A server user and a user of a site can share it,
+     * so resolve the user with {@link #getUserNodePath()}.
      *
-     * @return the username
+     * @return the user ID
      */
     public String getUserId() {
         return userId;
@@ -90,7 +89,7 @@ public class MfaSessionContext implements Serializable {
      * Returns the path of the JCR node of the user whose password was verified when the session was initiated,
      * to be resolved with {@code JahiaUserManagerService.lookupUserByPath(String)}.
      *
-     * @return the path of the user node, or null for a context created without it
+     * @return the path of the user node, or null when no user was verified
      */
     public String getUserNodePath() {
         return userNodePath;

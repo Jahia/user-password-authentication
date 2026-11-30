@@ -188,7 +188,7 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
         });
     });
 
-    it('Should throw an error when the user is deleted after initiating', () => {
+    it('Should refuse to prepare a factor with user_not_found when the user is deleted after initiating', () => {
         cy.log('1- initiate');
         initiate(TEST_USER.username(), TEST_USER.password);
         deleteUser(TEST_USER.username());
