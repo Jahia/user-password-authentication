@@ -85,6 +85,19 @@ export const assertIsLoggedIn = (username: string) => {
 };
 
 /**
+ * Asserts the given user owns the session, with the currentUser GraphQL query that the template set test module grants to any user.
+ * Unlike assertIsLoggedIn, it works for a user of a site, who cannot open the Jahia Dashboard.
+ * @param username the username to check
+ */
+export const assertCurrentUser = (username: string) => {
+    cy.request({
+        method: 'POST',
+        url: '/modules/graphql',
+        body: {query: '{ currentUser { username } }'}
+    }).its('body.data.currentUser.username').should('eq', username);
+};
+
+/**
  * Asserts that the current cookies match the expected cookie names.
  * First verifies that all expected cookies are present, then checks that the total count matches exactly.
  * @param cookiesNames the array of expected cookie names
