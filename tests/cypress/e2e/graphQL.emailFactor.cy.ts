@@ -1,6 +1,7 @@
-import {jfaker, deleteSite, deleteUser, getJahiaVersion} from '@jahia/cypress';
+import {jfaker, createUser, deleteSite, deleteUser, getJahiaVersion} from '@jahia/cypress';
 import {compare} from 'compare-versions';
 import {
+    assertCurrentUser,
     assertIsLoggedIn,
     assertIsNotLoggedIn,
     assertIsSuspended,
@@ -61,9 +62,15 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
         assertIsNotLoggedIn('/sites/fake/fakePage.html'); // Sanity check
     });
 
+    let testSiteKey: string | undefined;
+
     afterEach(() => {
         deleteAllEmails();
         deleteUser(TEST_USER.username());
+        if (testSiteKey) {
+            deleteSite(testSiteKey); // Removes the site users with it
+            testSiteKey = undefined;
+        }
     });
 
     after(() => {
@@ -101,9 +108,28 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
 
     it(`Should be authenticated on a specific site when correct credentials and code are provided: ${TEST_USER.username()}`, () => {
         const siteKey = jfaker.lorem.slug();
+        testSiteKey = siteKey;
         createSiteWithLoginPage(siteKey);
         validatePositiveMFAFlow(TEST_USER, siteKey);
-        deleteSite(siteKey);
+    });
+
+    it('Should be authenticated on a specific site as a user of that site', () => {
+        const siteKey = jfaker.lorem.slug();
+        testSiteKey = siteKey;
+        createSiteWithLoginPage(siteKey);
+        const siteUsername = jfaker.internet.username({firstName: 'siteUser'});
+        const siteUserEmail = jfaker.internet.email();
+        createUser(siteUsername, TEST_USER.password, [
+            {name: 'preferredLanguage', value: 'en'},
+            {name: 'j:email', value: siteUserEmail}
+        ], siteKey);
+
+        initiate(siteUsername, TEST_USER.password, siteKey);
+        prepareEmailCodeFactor();
+        getVerificationCode(siteUserEmail).then(code => {
+            verifyEmailCodeFactor(code);
+            assertCurrentUser(siteUsername);
+        });
     });
 
     it(`Should receive i18n mail based on user preferred language: ${TEST_USER_I18N.username()}`, () => {
@@ -160,6 +186,15 @@ describe('Tests for the GraphQL APIs related to the EmailCodeFactorProvider', ()
         prepareEmailCodeFactorAndExpectFactorError('factor.email_code.email_not_configured_for_user', {
             user: value => expect(value).to.eq(TEST_USER_NO_EMAIL.username())
         });
+    });
+
+    it('Should refuse to prepare a factor with user_not_found when the user is deleted after initiating', () => {
+        cy.log('1- initiate');
+        initiate(TEST_USER.username(), TEST_USER.password);
+        deleteUser(TEST_USER.username());
+
+        cy.log('2- prepare');
+        prepareEmailCodeFactorAndExpectGlobalError('user_not_found');
     });
 
     it('Should throw an error when preparing without initiating the factor', () => {
