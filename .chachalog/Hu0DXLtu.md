@@ -1,6 +1,6 @@
 ---
 # Allowed version bumps: patch, minor, major
-user-password-authentication: minor
+user-password-authentication: patch
 ---
 
 Enable automatic cache flushing when updating the login URL in the Jahia UPA module (#162)
