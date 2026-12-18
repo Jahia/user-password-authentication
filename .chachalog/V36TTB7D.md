@@ -1,6 +1,6 @@
 ---
 # Allowed version bumps: patch, minor, major
-user-password-authentication: patch
+user-password-authentication: minor
 ---
 
 Set default login URL to empty in the Jahia UPA module configuration (#162)
