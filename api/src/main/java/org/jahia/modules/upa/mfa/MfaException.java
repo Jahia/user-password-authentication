@@ -21,7 +21,7 @@ public class MfaException extends Exception {
      * @param code error code
      */
     public MfaException(String code) {
-        super();
+        super(code);
         this.code = code;
         this.arguments = Collections.emptyMap();
     }
@@ -33,7 +33,7 @@ public class MfaException extends Exception {
      * @param arguments contextual key/value pairs (never null)
      */
     public MfaException(String code, Map<String, String> arguments) {
-        super();
+        super(code);
         this.code = code;
         this.arguments = arguments;
     }
