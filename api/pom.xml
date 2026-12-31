@@ -131,8 +131,9 @@
                             *
                         </Import-Package>
                         <Export-Package>
-                            org.jahia.modules.upa.mfa,
-                            org.jahia.modules.upa.mfa.gql
+                            <!-- with an import, the module can use the classes of another installed version of itself -->
+                            org.jahia.modules.upa.mfa;-noimport:=true,
+                            org.jahia.modules.upa.mfa.gql;-noimport:=true
                         </Export-Package>
                     </instructions>
                 </configuration>
