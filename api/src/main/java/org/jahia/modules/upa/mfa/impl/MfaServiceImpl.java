@@ -238,7 +238,7 @@ public class MfaServiceImpl implements MfaService {
             logger.info("Factor {} preparation completed for context: {}", factorType, session.getContext());
         } catch (MfaException e) {
             factorState.setError(new MfaError(e.getCode(), e.getArguments()));
-            logger.error("Factor {} preparation failed for context: {}", factorType, session.getContext(), e);
+            logFactorError("preparation", factorType, session, e);
         }
         return session;
     }
@@ -283,10 +283,22 @@ public class MfaServiceImpl implements MfaService {
             }
         } catch (MfaException e) {
             factorState.setError(new MfaError(e.getCode(), e.getArguments()));
-            logger.error("Factor {} verification failed for context: {}", factorType, session.getContext(), e);
+            logFactorError("verification", factorType, session, e);
         }
 
         return session;
+    }
+
+    /**
+     * Logs an {@link MfaException} raised by a factor provider. A provider throws it to hand an error
+     * code to the client (enrollment required, invalid code, ...): an expected outcome of the sign-in
+     * flow, not a server failure, so it is logged at INFO with its code, and its stack trace only at
+     * DEBUG. Logging it at ERROR with a stack trace made every routine sign-in look like a failure.
+     */
+    private static void logFactorError(String step, String factorType, MfaSession session, MfaException e) {
+        logger.info("Factor {} {} returned error {} for context: {}", factorType, step, e.getCode(),
+                session.getContext());
+        logger.debug("Factor {} {} error details", factorType, step, e);
     }
 
     @Override
