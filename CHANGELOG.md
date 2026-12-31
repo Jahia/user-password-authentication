@@ -1,5 +1,10 @@
 # user-password-authentication Changelog
 
+## 0.3.2
+
+* Fixed the sign-in after an upgrade that leaves the previous version of user-password-authentication installed.
+  A module that adds its own MFA factor still needs that previous version to be uninstalled.
+
 ## 0.3.1
 
 ### New Features
