@@ -1,6 +1,6 @@
 # user-password-authentication Changelog
 
-## 0.3.1
+## 0.3.2
 
 ### New Features
 
@@ -9,6 +9,9 @@
   By default, the `loginUrl` setting is now empty when the module is installed. This means its `LoginUrlProvider` is disabled by default, ensuring that existing installations are not affected by unexpected login redirections. To enable the custom login redirection, specify your desired login page URL in the configuration.
 
 ### Bug Fixes
+
+* Fixed the sign-in after an upgrade that leaves the previous version of user-password-authentication installed.
+  A module that adds its own MFA factor still needs that previous version to be uninstalled.
 
 * Hardened how the login page handles the page users are sent to after signing in.
 
